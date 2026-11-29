@@ -23,6 +23,34 @@ const CLAUDE_P = new RegExp(String.raw`(?:^|[;&|(\n]|\$\(|\x60|-c\s+["'])\s*` + 
 // The key is gone when env -u drops it, unset clears it, or it is set empty for the command.
 const KEY_DROPPED = /-u\s+ANTHROPIC_API_KEY\b|\bunset\s+(?:-v\s+)?(?:\w+\s+)*ANTHROPIC_API_KEY\b|(?:^|[\s;&|(])ANTHROPIC_API_KEY=(?:''|"")?(?=\s|$)/
 
+// A shell that reads the heredoc runs its lines, so its text stays. A file named .sh counts as one,
+// since a script written there is usually run next.
+const SHELL_LINE = /\b(?:bash|sh|zsh|dash|ksh|fish|ssh|eval|source|xargs)\b/
+const HEREDOC = /(?<!<)<<(-?)[ \t]*(?:(["'])([^"'\n]+)\2|\\(\w+)|(\w+))/g
+
+// The command with the text of each quoted heredoc left out. The shell expands nothing in one, so
+// backticks and $( ) there are text. An unquoted heredoc keeps its text, and so does one with no end line.
+export const withoutHeredocText = (command: string): string => {
+  const lines = command.split('\n')
+  const out: string[] = []
+  let i = 0
+  while (i < lines.length) {
+    const line = lines[i] ?? ''
+    out.push(line)
+    i += 1
+    for (const m of line.matchAll(HEREDOC)) {
+      const end = m[3] ?? m[4] ?? m[5] ?? ''
+      const quoted = m[5] === undefined
+      const at = lines.findIndex((l, n) => n >= i && (m[1] === '-' ? l.replace(/^\t+/, '') : l) === end)
+      if (at === -1) break
+      if (!quoted || SHELL_LINE.test(line)) out.push(...lines.slice(i, at))
+      out.push(lines[at] ?? '')
+      i = at + 1
+    }
+  }
+  return out.join('\n')
+}
+
 const text = (v: string | undefined): string | undefined => {
   const t = v?.trim()
   return t === undefined || t === '' ? undefined : t
@@ -92,7 +120,8 @@ export const problems = (command: string, background: boolean, s: Settings, cwd 
   if (here && s.long?.test(command) === true && !background) {
     out.push(`it runs for hours in the foreground; run it with run_in_background${s.longHint === undefined ? '' : `, or ${s.longHint}`}`)
   }
-  if (CLAUDE_P.test(command) && !KEY_DROPPED.test(command)) {
+  const run = withoutHeredocText(command)
+  if (CLAUDE_P.test(run) && !KEY_DROPPED.test(run)) {
     out.push(
       'it runs claude -p, which inherits the ANTHROPIC_API_KEY the desktop app passes down and fails with Invalid API key; ' +
         'prefix it with env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN',

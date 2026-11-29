@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import { problems, settingsFrom } from './register'
+import { problems, settingsFrom, withoutHeredocText } from './register'
 
 // Samskara's settings, the values its settings.json env block holds.
 const SAMSKARA = {
@@ -130,6 +130,26 @@ test('claude -p named inside a message or heredoc is not a run; one at a command
   expect(problems('timeout 60 claude --print hi', false, NONE)).toHaveLength(1)
   expect(problems('FOO=1 ~/.local/bin/claude --model sonnet -p hi', false, NONE)).toHaveLength(1)
   expect(problems('out=$(claude -p hi)', false, NONE)).toHaveLength(1)
+})
+
+test('a quoted heredoc is text wherever claude -p falls in it, unless a shell reads it', () => {
+  const held = (command: string) => problems(command, false, NONE).length
+  expect(held("python3 - <<'EOF'\nhand `claude -p` the key\nEOF")).toBe(0)
+  expect(held("cat > notes.md <<'EOF'\nclaude -p hi\nEOF")).toBe(0)
+  expect(held('cat > notes.md <<"EOF"\n(claude -p hi)\nEOF')).toBe(0)
+  expect(held('cat <<\\EOF\nclaude -p hi\nEOF')).toBe(0)
+  expect(held("cat <<-'EOF'\n\tclaude -p hi\n\tEOF")).toBe(0)
+  expect(held("cat <<'A' <<'B'\nclaude -p hi\nA\n`claude -p`\nB")).toBe(0)
+  expect(held("bash <<'EOF'\nclaude -p hi\nEOF")).toBe(1)
+  expect(held("cat <<'EOF' | sh\nclaude -p hi\nEOF")).toBe(1)
+  expect(held("cat > run.sh <<'EOF'\nclaude -p hi\nEOF")).toBe(1)
+  expect(held('cat <<EOF\n$(claude -p hi)\nEOF')).toBe(1)
+  expect(held("cat > notes.md <<'EOF'\ntext\nEOF\nclaude -p hi")).toBe(1)
+  expect(held("cat > notes.md <<'EOF'\nEOF\nclaude -p hi")).toBe(1)
+  expect(held("cat > notes.md <<'EOF'\nuse env -u ANTHROPIC_API_KEY\nEOF\nclaude -p hi")).toBe(1)
+  expect(held("cat <<'EOF'\nno end line\nclaude -p hi")).toBe(1)
+  expect(held("cat <<<'EOF'\nclaude -p hi\nEOF")).toBe(1)
+  expect(withoutHeredocText('git status')).toBe('git status')
 })
 
 test('a claude -p whose key is cleared by unset or an empty value passes', () => {
