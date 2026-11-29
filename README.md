@@ -12,7 +12,7 @@ git clone https://github.com/jeevankarandikar/studio.git ~/studio
 python3 ~/studio/install.py
 ```
 
-That gives you `design-jeev`, `motion`, `voice`, `log-papercut` and the writing guard in every agent it finds. Add any group from the table below by name, or take them all:
+That gives you `design-jeev`, `motion`, `voice`, `log-papercut`, `sprint-board` and the writing guard in every agent it finds. Add any group from the table below by name, or take them all:
 
 ```bash
 python3 ~/studio/install.py emil taste
@@ -35,6 +35,7 @@ Codex skips a new hook until you trust it. Open Codex, type `/hooks`, and press 
 | Refuse machine-sounding prose as it is written | [`writing-guard`](writing-guard) | core |
 | Write as yourself, from your own messages in a Samskara archive | [`voice`](skills/voice) | core |
 | Let an agent file what got in its way, and read what others filed | [`log-papercut`](skills/log-papercut) | core |
+| Run several agents like a sprint, with one board of priorities, seats, checks and decisions | [`sprint-board`](skills/sprint-board) | core |
 | Audit a screen, polish it, make it bolder or quieter | [`impeccable`](skills/impeccable) | impeccable |
 | Give a landing page or portfolio a real art direction | [`taste-skill`](skills/taste-skill) | taste |
 | Draw a product hero, demo or bento tile | [`stageshow`](skills/stageshow) | stageshow |
