@@ -1,8 +1,8 @@
 import type { Register } from 'claude-code'
 
-// Anthropic's guidance (claude-api skill, cached 2026-11-03): Opus is the default,
-// Sonnet for high-volume work, Haiku for simple fast work, Fable only for the
-// hardest; measure the stronger model at lower effort before a cheaper cascade.
+// Names, ids and prices from platform.claude.com/docs/en/models/overview, read
+// 2026-12-26. Its guidance: start with Opus for most work, and move to Fable when
+// Opus at a higher effort still falls short.
 
 export type Tier = 'haiku' | 'sonnet' | 'opus' | 'fable'
 
@@ -13,10 +13,6 @@ export type Route = {
   price: string
   effort: string
   fits: string
-  difficulty: string
-  novelty: string
-  volume: string
-  mistake: string
 }
 
 export const ROUTES: readonly Route[] = [
@@ -26,35 +22,23 @@ export const ROUTES: readonly Route[] = [
     id: 'claude-haiku-5-5',
     price: '0.10, 0.50',
     effort: 'low',
-    fits: 'Mechanical, high-volume, checkable by rule: file sweeps, sorting, log triage, reformatting, rule-scored grading.',
-    difficulty: 'mechanical',
-    novelty: 'done many times before',
-    volume: 'hundreds of calls',
-    mistake: 'a rule or a diff catches it',
+    fits: 'Mechanical, high-volume, checkable by rule or diff: file sweeps, sorting, log triage, reformatting, rule-scored grading.',
   },
   {
     tier: 'sonnet',
-    name: 'Sonnet 5.5',
-    id: 'claude-sonnet-5-5',
+    name: 'Sonnet 5.6',
+    id: 'claude-sonnet-5-6',
     price: '2, 10',
     effort: 'medium',
-    fits: 'Routine work with a clear spec: research readers and finders, test fixing, bulk edits, benchmark answering.',
-    difficulty: 'routine with a clear spec',
-    novelty: 'a known pattern',
-    volume: 'many calls',
-    mistake: 'a test catches it',
+    fits: 'Routine work with a clear spec, where a test catches a mistake: research readers and finders, test fixing, bulk edits, benchmark answering.',
   },
   {
     tier: 'opus',
-    name: 'Opus 5.5',
-    id: 'claude-opus-5-5',
+    name: 'Opus 5.6',
+    id: 'claude-opus-5-6',
     price: '4, 20',
     effort: 'medium, high for hard code',
     fits: 'The default: changes across files, code review, merges, synthesis, running other agents.',
-    difficulty: 'hard, across files',
-    novelty: 'some new ground',
-    volume: 'a few long runs',
-    mistake: 'a review catches it',
   },
   {
     tier: 'fable',
@@ -62,11 +46,7 @@ export const ROUTES: readonly Route[] = [
     id: 'claude-fable-5-2',
     price: '8, 40',
     effort: 'high to start',
-    fits: 'New or open-ended work where mistakes cost most: research and development, design judgment, deep audits, long autonomous runs.',
-    difficulty: 'open-ended',
-    novelty: 'new',
-    volume: 'few calls, long thinking',
-    mistake: 'costly or hard to see',
+    fits: 'New or open-ended work where a mistake is costly or hard to see: research and development, design judgment, deep audits, long autonomous runs.',
   },
 ]
 
@@ -74,23 +54,18 @@ const RANK: Record<Tier, number> = { haiku: 0, sonnet: 1, opus: 2, fable: 3 }
 
 const row = (cells: string[]): string => `| ${cells.join(' | ')} |`
 
+const idOf = (tier: Tier): string => ROUTES.find(r => r.tier === tier)?.id ?? tier
+
 export const TABLE = [
   'Model routing for agents and sessions you start',
   '',
-  'Pick the model by four things: how hard the task is, how routine or new it is, how many calls it makes, and what a mistake costs. Effort is the second lever: a stronger model at lower effort often beats a weaker one at high.',
+  'Pick the model by how hard and how new the task is, how many calls it makes, and what a mistake costs. A stronger model at lower effort often beats a weaker one at high.',
   '',
   row(['Model', 'Dollars per million tokens in, out', 'Fits', 'Effort']),
   row(['---', '---', '---', '---']),
   ...ROUTES.map(r => row([`${r.name} (${r.tier}, ${r.id})`, r.price, r.fits, r.effort])),
   '',
-  row(['', ...ROUTES.map(r => r.name)]),
-  row(['---', ...ROUTES.map(() => '---')]),
-  row(['Difficulty', ...ROUTES.map(r => r.difficulty)]),
-  row(['Novelty', ...ROUTES.map(r => r.novelty)]),
-  row(['Volume', ...ROUTES.map(r => r.volume)]),
-  row(['A mistake', ...ROUTES.map(r => r.mistake)]),
-  '',
-  'Name the model on every Agent call (`model`: haiku, sonnet, opus or fable) and every fresh session you start (`model`: the full id, such as claude-sonnet-5-5; the app ignores one above your own). A fork inherits yours, so it needs none. Say which model and why in the line before the call. A judge comes from another vendor than the model it grades when one is available.',
+  'Name the model on every Agent call (`model`: haiku, sonnet, opus or fable) and every fresh session you start (`model`: the full id, such as ' + idOf('sonnet') + '; the app ignores one above your own). A fork inherits yours, so it needs none. Say which model and why in the line before the call. A judge comes from another vendor than the model it grades when one is available.',
 ].join('\n')
 
 const SESSION_TOOL = 'mcp__ccd_session__start_session'
@@ -125,8 +100,6 @@ export const needsModel = (tool: string, input: Record<string, unknown>): boolea
   return false
 }
 
-const idOf = (tier: Tier): string => ROUTES.find(r => r.tier === tier)?.id ?? tier
-
 // A named model that does not fit the call, or undefined when it fits or the
 // mod cannot tell. `own` is the session's own model, as $.session.model() reads.
 export const misfit = (tool: string, input: Record<string, unknown>, own: string): string | undefined => {
@@ -155,7 +128,7 @@ export const misfit = (tool: string, input: Record<string, unknown>, own: string
 const ASK = (tool: string): string =>
   tool === 'Agent'
     ? 'model-routing: this agent names no model, so it would inherit yours or its type\'s default. Choose one from the routing table in the system prompt (haiku for mechanical, sonnet for routine, opus for the default, fable for new and costly) and send the call again with it. To keep the default on purpose, send the same call again unchanged and it goes through.'
-    : 'model-routing: this session names no model, so it would inherit yours. Choose a full model id from the routing table in the system prompt (claude-haiku-5-5 for mechanical, claude-sonnet-5-5 for routine, claude-opus-5-5 for the default) and send the call again with it. To keep yours on purpose, send the same call again unchanged and it goes through.'
+    : `model-routing: this session names no model, so it would inherit yours. Choose a full model id from the routing table in the system prompt (${idOf('haiku')} for mechanical, ${idOf('sonnet')} for routine, ${idOf('opus')} for the default) and send the call again with it. To keep yours on purpose, send the same call again unchanged and it goes through.`
 
 const FIT = (why: string): string =>
   `model-routing: ${why}. Send the call again with another model, or send it unchanged to keep this one.`

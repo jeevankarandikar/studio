@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { TABLE } from './register'
+import { ROUTES, TABLE } from './register'
 
 const SESSION = 'mcp__ccd_session__start_session'
 
@@ -50,8 +50,8 @@ test('a fresh session with no model is asked; an offer and a proposal start are 
 test('the routing table is added to the system prompt', async ($, on) => {
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'hello', scope: 'shared' }] }))
   const composed = await $.prompt.compose({
-    model: 'claude-opus-5-5',
-    promptModel: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
+    promptModel: 'claude-opus-5-6',
     surfaces: ['desktop'],
     tools: ['Agent'],
     outputStyle: null,
@@ -62,7 +62,7 @@ test('the routing table is added to the system prompt', async ($, on) => {
   expect(table?.scope).toBe('session')
 })
 
-const passes = (on: On, own = 'claude-opus-5-5') => {
+const passes = (on: On, own = 'claude-opus-5-6') => {
   const seen = { ran: 0 }
   on('session.model', () => ({ value: own }))
   on('tool.call', () => {
@@ -82,13 +82,13 @@ test('a cloud session and a preset session are not asked for a model', async ($,
 test('a session given an alias is asked for the full id', async ($, on) => {
   const seen = passes(on)
   const held = await $.tool.call({ tool: SESSION, initiation: 'user_asked', title: 'Fix tests', prompt: 'p', background: 'b', model: 'sonnet' })
-  expect(held.deny ?? held.text ?? '').toMatch(/full model id, such as claude-sonnet-5-5/)
-  await $.tool.call({ tool: SESSION, initiation: 'user_asked', title: 'Fix tests', prompt: 'p', background: 'b', model: 'claude-sonnet-5-5' })
+  expect(held.deny ?? held.text ?? '').toMatch(/full model id, such as claude-sonnet-5-6/)
+  await $.tool.call({ tool: SESSION, initiation: 'user_asked', title: 'Fix tests', prompt: 'p', background: 'b', model: 'claude-sonnet-5-6' })
   expect(seen.ran).toBe(1)
 })
 
 test('a session model above the parent is named as ignored', async ($, on) => {
-  const seen = passes(on, 'claude-opus-5-5')
+  const seen = passes(on, 'claude-opus-5-6')
   const held = await $.tool.call({ tool: SESSION, initiation: 'user_asked', title: 'R and D', prompt: 'p', background: 'b', model: 'claude-fable-5-2' })
   expect(held.deny ?? held.text ?? '').toMatch(/ignores a session model above your own/)
   expect(seen.ran).toBe(0)
@@ -109,11 +109,9 @@ test('haiku on review work and fable on a sweep are held once; fitting picks pas
   expect(seen.ran).toBe(4)
 })
 
-test('the table routes all four models by the four things', async () => {
-  for (const id of ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2']) {
-    expect(TABLE).toContain(id)
+test('the table has one row for each of the four models', async () => {
+  for (const r of ROUTES) {
+    expect(TABLE).toContain(`| ${r.name} (${r.tier}, ${r.id}) |`)
   }
-  for (const row of ['| Difficulty |', '| Novelty |', '| Volume |', '| A mistake |']) {
-    expect(TABLE).toContain(row)
-  }
+  expect(ROUTES.map(r => r.tier)).toEqual(['haiku', 'sonnet', 'opus', 'fable'])
 })
