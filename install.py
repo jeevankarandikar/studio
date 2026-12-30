@@ -3,7 +3,7 @@
 
     python3 install.py                  the core set, for every agent found
     python3 install.py --list           show every group
-    python3 install.py emil taste       the core set plus those groups
+    python3 install.py stageshow        the core set plus that group
     python3 install.py --all            every group
     python3 install.py --cursor         only the agents named (--claude, --cursor, --codex)
     python3 install.py --project PATH   link into that repository instead of globally
@@ -28,10 +28,8 @@ nothing, and a real folder is never replaced.
 """
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,47 +37,20 @@ HOME = Path.home()
 MANIFEST = json.loads((HERE / "skills.json").read_text())
 SOURCES = {s["group"]: s for s in MANIFEST["sources"]}
 CORE = MANIFEST["groups"]["core"]
-FETCHED = HERE / ".fetched"
 sys.path.insert(0, str(HERE / "scripts"))
-# agent: (config folder, skills folder, agents folder)
+# agent: (config folder, skills folder)
 AGENTS = {
-    "claude": (Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude"), None, "agents"),
-    "cursor": (HOME / ".cursor", None, None),
-    "codex": (Path(os.environ.get("CODEX_HOME") or HOME / ".codex"), HOME / ".agents" / "skills", None),
+    "claude": (Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude"), None),
+    "cursor": (HOME / ".cursor", None),
+    "codex": (Path(os.environ.get("CODEX_HOME") or HOME / ".codex"), HOME / ".agents" / "skills"),
 }
-
-
-def fetch(source: dict) -> Path:
-    """The upstream's skills at the pin, on this machine only. Its license bars republishing them."""
-    root = FETCHED / source["id"]
-    stamp = root / ".ref"
-    if stamp.exists() and stamp.read_text() == source["ref"]:
-        return root
-    with tempfile.TemporaryDirectory(prefix="studio-fetch-") as temp:
-        url = f"https://github.com/{source['repo']}"
-        for args in (["init", "-q"], ["fetch", "-q", "--depth", "1", url, source["ref"]], ["checkout", "-q", "FETCH_HEAD"]):
-            subprocess.run(["git", *args], cwd=temp, check=True)
-        if root.exists():
-            shutil.rmtree(root)
-        for name, path in source["skills"].items():
-            shutil.copytree(Path(temp) / path, root / name)
-            for license_file in source["licenses"]:
-                shutil.copy2(Path(temp) / license_file, root / name / Path(license_file).name)
-    stamp.write_text(source["ref"])
-    return root
 
 
 def skill_paths(groups: list[str]) -> dict[str, Path]:
     found = {name: HERE / "skills" / name for name in CORE["skills"]}
     for group in groups:
-        source = SOURCES[group]
-        root = fetch(source) if source.get("fetch") else HERE / "skills"
-        found.update({name: root / name for name in source["skills"]})
+        found.update({name: HERE / "skills" / name for name in SOURCES[group]["skills"]})
     return found
-
-
-def agent_files(groups: list[str]) -> list[Path]:
-    return [HERE / "agents" / Path(a).name for g in groups for a in SOURCES[g].get("agents", [])]
 
 
 def ours(link: Path) -> bool:
@@ -107,14 +78,10 @@ def clear(folder: Path) -> None:
             print(f"unlinked {link}")
 
 
-def destinations(chosen: list[str], project: Path | None) -> list[tuple[Path, Path | None]]:
+def destinations(chosen: list[str], project: Path | None) -> list[Path]:
     if project:
-        return [(project / ".claude" / "skills", project / ".claude" / "agents")]
-    found = []
-    for agent in chosen:
-        root, skills, agents = AGENTS[agent]
-        found.append((skills or root / "skills", root / agents if agents else None))
-    return found
+        return [project / ".claude" / "skills"]
+    return [AGENTS[agent][1] or AGENTS[agent][0] / "skills" for agent in chosen]
 
 
 def show() -> None:
@@ -128,12 +95,6 @@ def check() -> None:
 
     bad = 0
     for source in MANIFEST["sources"]:
-        if source.get("fetch"):
-            tracked = [n for n in source["skills"] if (HERE / "skills" / n).exists()]
-            bad += len(tracked)
-            for name in tracked:
-                print(f"FAIL {name}: its license bars republishing it, so it must not be in skills/")
-            continue
         for name in source["skills"]:
             folder = HERE / "skills" / name
             problems = []
@@ -153,13 +114,13 @@ def check() -> None:
 
 
 def mods() -> None:
-    # mods-pane goes first so it sees the others load. Nothing here writes settings.
+    # Nothing here writes settings.
     folders = sorted((HERE / "mods").glob("*/.claude-plugin/plugin.json"))
-    names = sorted((f.parent.parent for f in folders), key=lambda d: (d.name != "mods-pane", d.name))
+    names = [f.parent.parent for f in folders]
     value = ":".join(str(d) for d in names)
-    print("Add this under env in ~/.claude/settings.json. Keep mods-pane first if you join other folders to it with a colon.")
+    print("Add this under env in ~/.claude/settings.json. Join other folders to it with a colon.")
     print(json.dumps({"CLAUDE_CODE_PLUGIN_DIRS": value}, indent=2))
-    print("Start a new session afterwards. Cursor and Codex: python3 mods/fleet-gauge/other-agents/install.py")
+    print("Start a new session afterwards.")
 
 
 def _values(args: list[str], flag: str) -> list[str]:
@@ -213,17 +174,12 @@ def install(args: list[str], session, agents_setup) -> None:
             raise SystemExit(f"no group called {group}; --list shows them")
     for old in retired:
         agents_setup.retire(old, session, set(skill_paths(groups)))
-    for skills, agents in destinations(chosen, project):
+    for skills in destinations(chosen, project):
         if remove:
             clear(skills)
-            if agents:
-                clear(agents)
             continue
         for name, source in skill_paths(groups).items():
             print(place(skills / name, source))
-        if agents:
-            for file in agent_files(groups):
-                print(place(agents / file.name, file))
     if guard and not project:
         flags = [f"--{a}" for a in chosen] + (["--remove"] if remove else [])
         subprocess.run([sys.executable, str(HERE / "writing-guard" / "install.py"), *flags], check=True,

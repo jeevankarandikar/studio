@@ -2,7 +2,7 @@
 
 A pass or fail review for any interface in any stack. Run it on the rendered product, at the smallest and largest sizes it supports, in light and dark, with the keyboard alone and then with a pointer or touch. Mark each line pass, fail or not applicable, and give a location for every fail. A line nobody tested is a fail. Where a line collides with a numbered open item in the project's `DESIGN.md`, report the item by number.
 
-Platform numbers such as target sizes and type sizes come from the project's canon. [stacks.md](stacks.md) names the stack's mechanism for tokens, text scaling, appearance, reduced motion and access.
+Platform numbers such as target sizes and type sizes come from the project's canon. Use the stack's own mechanism for tokens, text scaling, appearance, reduced motion and access.
 
 Start from the list of surfaces, sizes and states the builder recorded under Checked in `DESIGN.md`, and look at each one again. A value in the interface that is not in the `DESIGN.md` tokens is a finding. The review changes no code and no design decision.
 

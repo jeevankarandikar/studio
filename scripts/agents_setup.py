@@ -285,16 +285,13 @@ def merge_plugin_dirs(current: str, wanted: str) -> str:
     ours = [p for p in wanted.split(":") if p]
     names = {Path(_expand(p)).name for p in ours}
     kept = [p for p in current.split(":") if p and Path(_expand(p)).name not in names]
-    ordered = ours + kept
-    ordered.sort(key=lambda p: Path(_expand(p)).name != "mods-pane")
-    return ":".join(ordered)
+    return ":".join(ours + kept)
 
 
 # ---- what this clone offers ------------------------------------------------
 
 def mod_dirs() -> list[Path]:
-    found = [f.parent.parent for f in (HERE / "mods").glob("*/.claude-plugin/plugin.json")]
-    return sorted(found, key=lambda d: (d.name != "mods-pane", d.name))
+    return sorted(f.parent.parent for f in (HERE / "mods").glob("*/.claude-plugin/plugin.json"))
 
 
 def claude_fragment() -> dict:

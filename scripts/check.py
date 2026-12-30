@@ -29,7 +29,7 @@ BODY_MAX = 500
 # (your name, private repos), so the list itself is never published. A home path always counts.
 PERSONAL = re.compile("|".join([r"/Users/[a-z]"] + [re.escape(w) for w in
                        os.environ.get("STUDIO_PERSONAL_WORDS", "").split(":") if w]), re.I)
-PUBLISHED = ("install.py", "README.md", "agents", "guards", "mods", "scripts", "settings",
+PUBLISHED = ("install.py", "README.md", "guards", "mods", "scripts", "settings",
              "writing-guard", "skills")
 
 
@@ -144,7 +144,6 @@ def main() -> None:
     for guard in sorted((HERE / "guards").glob("*.py")):
         run(f"guards/{guard.name}", *py, str(guard), "--selftest")
     run("writing-guard", *py, "writing-guard/writing_guard.py", "--selftest")
-    run("log-papercut", *py, "skills/log-papercut/papercut.py", "--selftest")
     run("sprint-board", *py, "skills/sprint-board/board.py", "--selftest")
     run("scripts/test_install.py", *py, "scripts/test_install.py")
     if "--mods" in sys.argv:

@@ -2,111 +2,16 @@
   "note": "Third-party skills, pinned by commit. scripts/vendor.py copies them into skills/, and install.py reads the groups. Never edit a vendored folder by hand.",
   "groups": {
     "core": {
-      "about": "The design, video, voice, papercut and sprint board skills and the writing guard. Installed by default.",
+      "about": "The design, video, voice and sprint board skills and the writing guard. Installed by default.",
       "skills": [
         "design-jeev",
         "motion",
         "voice",
-        "log-papercut",
         "sprint-board"
       ]
     }
   },
   "sources": [
-    {
-      "id": "emil",
-      "group": "emil",
-      "about": "Emil Kowalski's design engineering and animation craft.",
-      "author": "Emil Kowalski",
-      "repo": "emilkowalski/skills",
-      "ref": "f7ce8c02d6e3c8f0d980a44c57bcc41a40254349",
-      "license": "MIT",
-      "licenses": [
-        "LICENSE"
-      ],
-      "skills": {
-        "animate": "skills/animate",
-        "animate-expo": "skills/animate-expo",
-        "animation-performance": "skills/animation-performance",
-        "animation-vocabulary": "skills/animation-vocabulary",
-        "apple-design": "skills/apple-design",
-        "ask-sonner": "skills/ask-sonner",
-        "break-ui": "skills/break-ui",
-        "emil-design-eng": "skills/emil-design-eng",
-        "find-animation-opportunities": "skills/find-animation-opportunities",
-        "improve-animations": "skills/improve-animations",
-        "learn-taste": "skills/learn-taste",
-        "mobile-native": "skills/mobile-native",
-        "pick-ui-library": "skills/pick-ui-library",
-        "prototype": "skills/prototype",
-        "remove-animations": "skills/remove-animations",
-        "review-animations": "skills/review-animations"
-      },
-      "hashes": {
-        "animate": "c7d24b27902f914b",
-        "animate-expo": "bf9850699305583a",
-        "animation-performance": "6eaccef1d7d843e2",
-        "animation-vocabulary": "ae29c62d2b455992",
-        "apple-design": "8bacd1a33dd3c2d7",
-        "ask-sonner": "335a2e39202cb44d",
-        "break-ui": "62cddc43e9c99100",
-        "emil-design-eng": "1acc97926518ac77",
-        "find-animation-opportunities": "7fa3a4188c050073",
-        "improve-animations": "4af71dc822efe2be",
-        "learn-taste": "ad129b7ea9f7aafc",
-        "mobile-native": "f52d3937f030d37f",
-        "pick-ui-library": "c25168573c4e7385",
-        "prototype": "f9a065324cdfbebe",
-        "remove-animations": "d07164a3e03881b5",
-        "review-animations": "70f48ed9a816c82b"
-      }
-    },
-    {
-      "id": "impeccable",
-      "group": "impeccable",
-      "about": "Paul Bakaus's design commands: shape, critique, audit, polish, animate.",
-      "author": "Paul Bakaus",
-      "repo": "pbakaus/impeccable",
-      "ref": "c3c94b960276a42a235d1ff68e9954a342e5407e",
-      "license": "Apache-2.0",
-      "licenses": [
-        "LICENSE",
-        "NOTICE.md"
-      ],
-      "extra_licenses": [
-        "licenses/LICENSE-ehmo-platform-design-skills"
-      ],
-      "skills": {
-        "impeccable": ".claude/skills/impeccable"
-      },
-      "agents": [
-        ".claude/agents/impeccable-asset-producer.md",
-        ".claude/agents/impeccable-documenter.md",
-        ".claude/agents/impeccable-finish-reviewer.md",
-        ".claude/agents/impeccable-manual-edit-applier.md"
-      ],
-      "hashes": {
-        "impeccable": "180c1747a1c235b6"
-      }
-    },
-    {
-      "id": "taste",
-      "group": "taste",
-      "about": "Art direction from a study of 247 curated sites, with a browser check.",
-      "author": "Leonxlnx",
-      "repo": "Leonxlnx/taste-skill",
-      "ref": "12af471f627f866411b4bd785b19646d3672784c",
-      "license": "MIT",
-      "licenses": [
-        "LICENSE"
-      ],
-      "skills": {
-        "taste-skill": "skills/taste-skill"
-      },
-      "hashes": {
-        "taste-skill": "755d56afd56825a4"
-      }
-    },
     {
       "id": "stageshow",
       "group": "stageshow",
@@ -247,41 +152,6 @@
       },
       "hashes": {
         "stageshow": "ce35714931680a2f"
-      }
-    },
-    {
-      "id": "refero",
-      "group": "refero",
-      "about": "Research-first design against real products. Needs a Refero account and its MCP.",
-      "author": "Refero",
-      "repo": "referodesign/refero_skill",
-      "ref": "2382e518f90096df607196b9a635da2d1bc142f9",
-      "license": "MIT",
-      "licenses": [
-        "LICENSE"
-      ],
-      "skills": {
-        "refero-design": "skills/refero-design"
-      },
-      "hashes": {
-        "refero-design": "2ade4b8a7be1a9e4"
-      }
-    },
-    {
-      "id": "transitions",
-      "group": "transitions",
-      "about": "Thirty-two CSS transitions and a motion-token polish pass. Fetched from the author at install.",
-      "author": "Jakub Antalik",
-      "repo": "Jakubantalik/transitions.dev",
-      "ref": "e3aefb554d8fd2cb3e91e773e82a0f2d5a4f82a0",
-      "license": "Transitions.dev License",
-      "licenses": [
-        "LICENSE"
-      ],
-      "fetch": true,
-      "skills": {
-        "transitions-dev": "skills/transitions-dev",
-        "transitions-polish": "skills/transitions-polish"
       }
     }
   ]

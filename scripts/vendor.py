@@ -2,13 +2,12 @@
 """Copy the third-party skills in skills.json into skills/ at their pinned commits.
 
     python3 scripts/vendor.py              every source, at its pin
-    python3 scripts/vendor.py emil taste   only those
+    python3 scripts/vendor.py stageshow    only that one
     python3 scripts/vendor.py --latest     move each pin to the upstream's newest commit first
 
 Each copied folder gets the upstream license, and an UPSTREAM.json that names the author,
 repository, commit and what was left out. Never edit a vendored folder by hand: the next
-run overwrites it. Sources with "fetch": true are not copied here at all; install.py
-fetches them onto the user's machine because their license bars redistribution.
+run overwrites it.
 """
 import fnmatch
 import hashlib
@@ -89,8 +88,6 @@ def vendor(source: dict) -> None:
             patch(folder, source.get("patches", {}).get(name, {}))
             for license_file in source["licenses"]:
                 shutil.copy2(upstream / license_file, folder / Path(license_file).name)
-            for extra in source.get("extra_licenses", []):
-                shutil.copy2(ROOT / extra, folder / Path(extra).name)
             (folder / "UPSTREAM.json").write_text(json.dumps({
                 "author": source["author"],
                 "repo": source["repo"],
@@ -102,10 +99,6 @@ def vendor(source: dict) -> None:
             }, indent=2) + "\n")
             hashes[name] = tree_hash(folder)
         source["hashes"] = hashes
-        for agent in source.get("agents", []):
-            target = ROOT / "agents" / Path(agent).name
-            target.parent.mkdir(exist_ok=True)
-            shutil.copy2(upstream / agent, target)
     print(f"{source['id']}: {len(hashes)} skill(s) at {source['ref'][:7]}")
 
 
@@ -119,9 +112,6 @@ def main() -> None:
             continue
         if move:
             source["ref"] = latest(source["repo"])
-        if source.get("fetch"):
-            print(f"{source['id']}: fetched at install, nothing to copy")
-            continue
         vendor(source)
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
 

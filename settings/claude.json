@@ -5,30 +5,5 @@
       "node studio/critique/loop.mjs",
       "node studio/render.mjs"
     ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"{studio}/guards/skill_events.py\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"{studio}/guards/skill_events.py\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ]
   }
 }

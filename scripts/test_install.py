@@ -31,7 +31,7 @@ def build(home: Path) -> Path:
     (kit / "hooks").mkdir()
     for name in ("bash_guard.py", "file_guard.py", "reply_guard.py"):
         (kit / "hooks" / name).write_text("")
-    (kit / "mods" / "fleet-gauge").mkdir(parents=True)
+    (kit / "mods" / "run-guard").mkdir(parents=True)
     (kit / "mods" / "private-mod").mkdir(parents=True)
     # a mod only the kit has is dropped, not kept pointing at a folder that will go
 
@@ -40,7 +40,7 @@ def build(home: Path) -> Path:
     (claude / "skills").symlink_to(kit / "skills")
     (claude / "CLAUDE.md").symlink_to(kit / "config" / "CLAUDE.md")
     (claude / "settings.json").write_text(json.dumps({
-        "env": {"CLAUDE_CODE_PLUGIN_DIRS": "~/kit/mods/fleet-gauge:~/elsewhere/mods/mine"},
+        "env": {"CLAUDE_CODE_PLUGIN_DIRS": "~/kit/mods/run-guard:~/elsewhere/mods/mine"},
         "model": "opus",
         "permissions": {"allow": ["Bash(ls:*)"]},
         "hooks": {
@@ -55,7 +55,7 @@ def build(home: Path) -> Path:
     codex.mkdir()
     (codex / "hooks.json").write_text(json.dumps({"hooks": {"PreToolUse": [
         {"matcher": "^Bash$", "hooks": [{"type": "command", "command": 'python3 "$HOME/kit/hooks/bash_guard.py"'}]}]}}))
-    (codex / "config.toml").write_text('model = "x"\n\n[shell_environment_policy.set]\nCLAUDE_CODE_PLUGIN_DIRS = "~/kit/mods/fleet-gauge"\n')
+    (codex / "config.toml").write_text('model = "x"\n\n[shell_environment_policy.set]\nCLAUDE_CODE_PLUGIN_DIRS = "~/kit/mods/run-guard"\n')
     cursor = home / ".cursor"
     (cursor / "rules").mkdir(parents=True)
     (cursor / "skills").mkdir()
@@ -114,9 +114,9 @@ def main() -> None:
         text = json.dumps(settings)
         assert "kit/hooks" not in text, text
         dirs = settings["env"]["CLAUDE_CODE_PLUGIN_DIRS"].split(":")
-        assert dirs[0].endswith("/mods/mods-pane"), dirs
+        assert dirs[0].endswith("/mods/model-routing"), dirs
         assert "~/elsewhere/mods/mine" in dirs and not any("kit/mods" in d for d in dirs), dirs
-        assert sum(d.endswith("/fleet-gauge") for d in dirs) == 1
+        assert sum(d.endswith("/run-guard") for d in dirs) == 1
         assert settings["model"] == "opus"  # the person's value stays
         assert settings["env"]["STUDIO_GUARD_BLOCKED"] == "~/Desktop"
         assert (home / ".config/studio/voice-context").read_text() == "~/notes/voice.md\n"
@@ -129,7 +129,7 @@ def main() -> None:
         codex_hooks = (codex / "hooks.json").read_text()
         assert "kit/hooks" not in codex_hooks and str(HERE / "guards" / "bash_guard.py") in codex_hooks
         toml = (codex / "config.toml").read_text()
-        assert f'CLAUDE_CODE_PLUGIN_DIRS = "{HERE / "mods" / "fleet-gauge"}"' in toml, toml
+        assert f'CLAUDE_CODE_PLUGIN_DIRS = "{HERE / "mods" / "run-guard"}"' in toml, toml
         assert "Be plain." in (codex / "AGENTS.md").read_text()
         cursor = home / ".cursor"
         assert not (cursor / "rules" / "kit.mdc").exists() and not (cursor / "plugins" / "local" / "kit").exists()
