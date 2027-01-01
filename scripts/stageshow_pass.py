@@ -15,7 +15,7 @@ The project describes itself in a stageshow.json (see docs/stageshow-pass.md):
     python3 scripts/stageshow_pass.py selftest
 
 `link` writes examples/<prefix>-*/ into skills/stageshow and lists them in this
-repository's .git/info/exclude, so a private site never enters studio's history.
+repository's .git/info/exclude, so a private site never enters this repository's history.
 Each example frames `serve`, which runs beside the playground (`npm run dev` in
 skills/stageshow).
 """

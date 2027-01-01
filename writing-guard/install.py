@@ -72,7 +72,7 @@ def wire(agent: str, remove: bool) -> str:
         return f"no change: {path}"
     root.mkdir(parents=True, exist_ok=True)
     backup = path.with_name(f"{filename}.before-writing-guard")
-    # studio's install.py keeps its own history of every file it changes
+    # skill-issue's install.py keeps its own history of every file it changes
     if path.exists() and not backup.exists() and not os.environ.get("STUDIO_HISTORY"):
         shutil.copy2(path, backup)
     temp = path.with_name(f".{filename}.tmp")

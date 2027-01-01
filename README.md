@@ -1,25 +1,25 @@
-# studio
+# skill-issue
 
 Design skills, a writing guard and a video engine for coding agents. It works in Claude Code, Cursor and Codex.
 
 ## Install
 
 ```bash
-git clone https://github.com/jeevankarandikar/studio.git ~/studio
+git clone https://github.com/jeevankarandikar/skill-issue.git ~/skill-issue
 ```
 
 ```bash
-python3 ~/studio/install.py
+python3 ~/skill-issue/install.py
 ```
 
 That gives you `design-jeev`, `motion`, `voice`, `log-papercut`, `sprint-board` and the writing guard in every agent it finds. Add any group from the table below by name, or take them all:
 
 ```bash
-python3 ~/studio/install.py emil taste
+python3 ~/skill-issue/install.py emil taste
 ```
 
 ```bash
-python3 ~/studio/install.py --all
+python3 ~/skill-issue/install.py --all
 ```
 
 Start a new session afterwards. `git pull` updates everything, `install.py --remove` takes it out, and `install.py --project .` links skills into one repository instead of every session.
@@ -97,13 +97,13 @@ Every run that changes a file keeps the old version under `~/.local/state/studio
 - `agents/` holds the subagents that `impeccable` calls.
 - `mods/` holds the Claude Code mods, each with its tests.
 - `skills.json` and `scripts/vendor.py` pin each third-party skill to a commit and update it.
-- `scripts/check.py` runs studio's checks, the skill linter among them; `--mods` adds each mod's tests.
+- `scripts/check.py` runs this repository's checks, the skill linter among them; `--mods` adds each mod's tests.
 - `scripts/skill_report.py`, `scripts/token_report.py` and `scripts/prune_transcripts.py` read Claude Code's transcripts for tokens per skill, tokens per day and old transcripts to move to the Trash.
 - `scripts/stageshow_pass.py` serves a site, links it into Stageshow's playground and runs the film gate, documented in [docs/stageshow-pass.md](docs/stageshow-pass.md).
 
 ## History
 
-Studio began on 28 May 2026 as skill-issue, eight general skills for Claude Code. The design skill, the motion skill and the writing guard grew there until 2 November, when they moved here, and the October video engine work joined them. Both earlier lines are in this repository's log, so `git log` shows the work from the first commit.
+This began on 28 May 2026 as skill-issue, eight general skills for Claude Code. The design skill, the motion skill and the writing guard grew there until 2 November, when they moved to a new repository called studio, and the October video engine work joined them. On 31 December that repository took the name skill-issue back. The video engine is still called studio, and so are its command, the `STUDIO_` settings and the `~/.config/studio` folder. Both earlier lines are in this repository's log, so `git log` shows the work from the first commit.
 
 ## Credit
 

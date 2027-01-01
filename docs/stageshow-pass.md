@@ -3,14 +3,14 @@
 `scripts/stageshow_pass.py` runs a whole site through Stageshow's playground and its film gate. The site describes itself in a `stageshow.json`. Nothing in the site changes: the stage marker is added only to pages fetched with `?stageshow=`, and only by this server.
 
 ```bash
-python3 ~/studio/scripts/stageshow_pass.py serve --config stageshow.json   # the site on http://127.0.0.1:4817
-python3 ~/studio/scripts/stageshow_pass.py link  --config stageshow.json   # its pages, scenes and stills as playground examples
-python3 ~/studio/scripts/stageshow_pass.py gate  --config stageshow.json --out /tmp/pass
+python3 ~/skill-issue/scripts/stageshow_pass.py serve --config stageshow.json   # the site on http://127.0.0.1:4817
+python3 ~/skill-issue/scripts/stageshow_pass.py link  --config stageshow.json   # its pages, scenes and stills as playground examples
+python3 ~/skill-issue/scripts/stageshow_pass.py gate  --config stageshow.json --out /tmp/pass
 ```
 
 `gate` serves the site itself unless `--port` names a server already running. For every width it films each figure the project names with `film.mjs --gate`. At the first width it also films each moving figure's states and each scene's reduced-motion still. A film that gets no answer beside another Chrome is filmed again alone. It ends with one line per film and the count of gates not passed, and exits 1 when any did not pass.
 
-`link` writes `examples/<prefix>-*/` into `skills/stageshow` and adds that pattern to this repository's `.git/info/exclude`, so a private site's examples never enter studio's history. Run `npm run dev` in `skills/stageshow` beside `serve` to see them.
+`link` writes `examples/<prefix>-*/` into `skills/stageshow` and adds that pattern to this repository's `.git/info/exclude`, so a private site's examples never enter this repository's history. Run `npm run dev` in `skills/stageshow` beside `serve` to see them.
 
 ## stageshow.json
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install studio's design skills for Claude Code, Cursor and Codex.
+"""Install skill-issue's design skills for Claude Code, Cursor and Codex.
 
     python3 install.py                  the core set, for every agent found
     python3 install.py --list           show every group

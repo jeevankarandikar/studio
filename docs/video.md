@@ -11,7 +11,7 @@ Related work: [HyperFrames](https://github.com/heygen-com/hyperframes) renders H
 Needs Node 22 or newer and FFmpeg.
 
 ```bash
-git clone <this repo> ~/tools/studio && cd ~/tools/studio
+git clone <this repo> ~/tools/skill-issue && cd ~/tools/skill-issue
 npm install
 PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium-headless-shell
 npm link            # puts `studio` on your PATH

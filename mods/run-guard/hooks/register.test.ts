@@ -19,7 +19,7 @@ const SAMSKARA = {
 const S = settingsFrom(SAMSKARA)
 const NONE = settingsFrom({})
 const CHECKOUT = '/home/example/Developer/GitHub/samskara/.claude/worktrees/w1'
-const STUDIO = '/home/example/Developer/GitHub/studio'
+const CLONE = '/home/example/Developer/GitHub/skill-issue'
 
 test('a selftest with no home is held once, then runs as written', async ($, on) => {
   mock.env(on, SAMSKARA)
@@ -163,7 +163,7 @@ test('a claude -p whose key is cleared by unset or an empty value passes', () =>
 
 test('with RUN_GUARD_REPO a check in another repository runs at once', async ($, on) => {
   mock.env(on, SAMSKARA)
-  on('session.cwd', () => ({ value: STUDIO }))
+  on('session.cwd', () => ({ value: CLONE }))
   let ran = 0
   on('tool.call', () => {
     ran += 1
@@ -188,11 +188,11 @@ test('with RUN_GUARD_REPO a check in the named repository is still held', async 
   const held = await $.tool.call({ tool: 'Bash', command: 'python3 -B scripts/check.py' })
   expect(held.deny ?? '').toMatch(/no SAMSKARA_HOME/)
   expect(ran).toBe(0)
-  expect(problems('python3 -B scripts/check.py', false, S, STUDIO)).toHaveLength(0)
-  expect(problems('python3 scripts/healthcheck.py', false, S, STUDIO)).toHaveLength(0)
+  expect(problems('python3 -B scripts/check.py', false, S, CLONE)).toHaveLength(0)
+  expect(problems('python3 scripts/healthcheck.py', false, S, CLONE)).toHaveLength(0)
   expect(problems('python3 scripts/healthcheck.py', false, S, CHECKOUT)).toHaveLength(2)
   const two = settingsFrom({ ...SAMSKARA, RUN_GUARD_REPO: '/samskara:/samskara-app' })
   expect(problems('python3 -B scripts/check.py', false, two, '/srv/samskara-app')).toHaveLength(1)
   const any = settingsFrom({ ...SAMSKARA, RUN_GUARD_REPO: '' })
-  expect(problems('python3 -B scripts/check.py', false, any, STUDIO)).toHaveLength(1)
+  expect(problems('python3 -B scripts/check.py', false, any, CLONE)).toHaveLength(1)
 })

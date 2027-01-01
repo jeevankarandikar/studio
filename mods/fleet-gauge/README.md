@@ -35,7 +35,7 @@ The engine's own auto-compact is separate: `autoCompactWindow` in settings.json 
 
 ## Load it
 
-For one session, from the studio clone:
+For one session, from the skill-issue clone:
 
 ```bash
 claude --plugin-dir mods/fleet-gauge

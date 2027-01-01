@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Studio's checks. `python3 scripts/check.py`, and `--mods` to run each mod's tests too.
+"""skill-issue's checks. `python3 scripts/check.py`, and `--mods` to run each mod's tests too.
 
 Exit 0 is clean, 1 is findings. It runs:
 
 - install.py --check, which holds vendored skills to their pins and licenses;
-- the skill linter on the skills studio writes itself (a folder with no UPSTREAM.json):
+- the skill linter on the skills skill-issue writes itself (a folder with no UPSTREAM.json):
   frontmatter that loads, a short description, a body under 500 lines, every reference
   file named in SKILL.md, and, in a skill with a Steps section, a check on every step
   and a Recovery table;
 - no `.mcp.json` in a skill or mod, since an install would load every tool it lists
   into every session;
-- a scan for personal references in what studio publishes;
+- a scan for personal references in what skill-issue publishes;
 - every guard's selftest and the installer test against a throwaway home;
 - with --mods, `claude plugin validate` and `claude plugin test` on each mod.
 """
@@ -154,7 +154,7 @@ def main() -> None:
         for f in FINDINGS:
             print(f"  {f}")
         raise SystemExit(1)
-    print(f"studio is clean: {len(owned_skills())} own skills linted, guards and installer pass")
+    print(f"skill-issue is clean: {len(owned_skills())} own skills linted, guards and installer pass")
 
 
 if __name__ == "__main__":

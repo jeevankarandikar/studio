@@ -1,6 +1,6 @@
 # Apple interface writing, reconciled with the writing rules
 
-How Apple's Human Interface Guidelines say to write text inside an app, paraphrased and cited page by page, then where that guidance meets studio's `writing-guard/RULES.md`. Paraphrased from the HIG as read on 2026-09-15. Every URL is `https://developer.apple.com/design/human-interface-guidelines/<slug>`.
+How Apple's Human Interface Guidelines say to write text inside an app, paraphrased and cited page by page, then where that guidance meets skill-issue's `writing-guard/RULES.md`. Paraphrased from the HIG as read on 2026-09-15. Every URL is `https://developer.apple.com/design/human-interface-guidelines/<slug>`.
 
 Load this file for any text a person reads inside an app: labels, menus, buttons, alerts, notifications, permission purpose strings in `Info.plist`, placeholders, tooltips, empty and error states, chart captions and accessibility labels.
 

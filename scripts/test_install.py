@@ -104,7 +104,7 @@ def main() -> None:
         assert (claude / "skills").is_dir() and not (claude / "skills").is_symlink(), out
         assert (claude / "skills" / "synced" / "bucket" / "SKILL.md").read_text() == "app-owned\n"
         assert not (kit / "skills" / "synced").exists()
-        assert (kit / "skills" / "voice" / "SKILL.md").exists()  # studio installs its own voice
+        assert (kit / "skills" / "voice" / "SKILL.md").exists()  # skill-issue installs its own voice
         assert os.readlink(claude / "skills" / "voice") == str(HERE / "skills" / "voice")
         assert (claude / "skills" / "design-jeev").resolve() == (HERE / "skills" / "design-jeev").resolve()
         assert not (claude / "CLAUDE.md").is_symlink()
