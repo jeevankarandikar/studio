@@ -22,7 +22,7 @@ Taste was left out on purpose. Colors, layout and fonts belong in each project's
 | 2. Design file | Claude wrote one in 2 of 2 jobs with the rule and 0 of 2 without. The next page looked no better for it, so it is there for later sessions and other people | Opus |
 | 3. Shared projects | Claude fixed things nobody asked about in 3 of 3 runs without it, and 0 of 3 with it | Opus |
 | 4. One line to add | Claude offered the missing line in 3 of 3 runs with it, and 0 of 3 without | Opus |
-| 5. No repeats or offers | Repeats or offers in 10 of 20 replies without it and 5 of 20 with it on Opus. No real change on Sonnet, at 6 and 7 | Both |
+| 5. No repeats or offers | Repeats or offers in 10 of 20 replies without it and 5 of 20 with it on Opus. No real change on Sonnet, at 6 and 7. These counts are for an older wording that ruled out every offer | Both |
 | 6. Plain sentences | Slogans in 6 of 20 pages without it and none with it on Opus, and 5 of 17 and 2 of 17 on Sonnet. The part about two clauses showed no clear effect alone. It came back because Opus kept doing it | Both |
 | 7. No bold labels | Bold labels in 11 of 20 replies without it and none with it on Opus, and 5 and 1 on Sonnet. This is our clearest result | Both |
 | 8. Nothing invented | With no rules, invented facts in 19 of 40 drafts and pages on Opus and 18 on Sonnet. With the list of 13, 2 and 3. Taking out this rule alone changed little, but one false claim about a real person can do harm | Both |
@@ -30,8 +30,9 @@ Taste was left out on purpose. Colors, layout and fonts belong in each project's
 | 10. Check the real form | Our judgment, not tested alone | No |
 | 11 to 14. Look, read, fix, report | With an earlier wording, Claude fixed 39 of 39 planted faults, against 35 without. Jobs took about twice as long | Opus |
 
-Three sentences are newer than every test:
+These parts are newer than every test:
 
+- Rule 5 now allows a specific suggestion, and a reminder of something you missed. The older wording ruled out both, and those can be useful.
 - "Don't loosen a check you just failed" and "ask for what you need" come from one real job where Claude did neither.
 - "When two fixes for the same fault have failed" is an idea from [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
