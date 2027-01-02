@@ -10,7 +10,7 @@ Exit 0 is clean, 1 is findings. It runs:
 - no `.mcp.json` in a skill, since an install would load every tool it lists
   into every session;
 - a scan for personal references in what this repository publishes;
-- the rules shown in README.md, which must match plugin/rules/RULES.md;
+- README.md has one short line for each rule in plugin/rules/RULES.md;
 - the rules loader's selftest and the installer test against a throwaway home.
 """
 import os
@@ -119,12 +119,11 @@ def run(where: str, *command: str) -> None:
 
 
 def check_readme_rules() -> None:
-    """The README shows the rules in full, so a changed rule must change there too."""
-    rules = [l[2:] for l in (HERE / "plugin/rules/RULES.md").read_text().splitlines() if l.startswith("- ")]
-    readme = (HERE / "README.md").read_text().splitlines()
-    for n, rule in enumerate(rules, 1):
-        if f"{n}. {rule}" not in readme:
-            bad("README.md", f"rule {n} is not the one in plugin/rules/RULES.md: {rule[:60]}")
+    """The README has a short line for each rule, so one added or cut must change there too."""
+    rules = re.findall(r"^- ", (HERE / "plugin/rules/RULES.md").read_text(), re.M)
+    numbers = [int(n) for n in re.findall(r"^(\d+)\. ", (HERE / "README.md").read_text(), re.M)]
+    if numbers != list(range(1, len(rules) + 1)):
+        bad("README.md", f"lists rules {numbers}, but plugin/rules/RULES.md has {len(rules)}")
 
 
 def main() -> None:
