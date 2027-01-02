@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""skill-issue's checks. `python3 scripts/check.py`, and `--mods` to run each mod's tests too.
+"""skill-issue's checks. `python3 scripts/check.py`.
 
 Exit 0 is clean, 1 is findings. It runs:
 
@@ -7,16 +7,14 @@ Exit 0 is clean, 1 is findings. It runs:
   frontmatter that loads, a short description, a body under 500 lines, every reference
   file named in SKILL.md, and, in a skill with a Steps section, a check on every step
   and a Recovery table;
-- no `.mcp.json` in a skill or mod, since an install would load every tool it lists
+- no `.mcp.json` in a skill, since an install would load every tool it lists
   into every session;
 - a scan for personal references in what this repository publishes;
 - the rules shown in README.md, which must match plugin/rules/RULES.md;
-- every guard's selftest and the installer test against a throwaway home;
-- with --mods, `claude plugin validate` and `claude plugin test` on each mod.
+- the rules loader's selftest and the installer test against a throwaway home.
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -29,8 +27,7 @@ BODY_MAX = 500
 # (your name, private repos), so the list itself is never published. A home path always counts.
 PERSONAL = re.compile("|".join([r"/Users/[a-z]"] + [re.escape(w) for w in
                        os.environ.get("STUDIO_PERSONAL_WORDS", "").split(":") if w]), re.I)
-PUBLISHED = ("install.py", "README.md", "guards", "mods", "scripts", "settings",
-             ".claude-plugin", "plugin", "writing-guard", "skills")
+PUBLISHED = ("install.py", "README.md", "scripts", ".claude-plugin", "plugin", "video")
 
 
 def bad(where: str, message: str) -> None:
@@ -53,7 +50,7 @@ def frontmatter(text: str) -> dict | None:
 
 
 def all_skills() -> list[Path]:
-    return [d for root in ("plugin/skills", "skills") for d in sorted((HERE / root).iterdir()) if d.is_dir()]
+    return [d for root in ("plugin/skills", "video/skills") for d in sorted((HERE / root).iterdir()) if d.is_dir()]
 
 
 def lint_skill(folder: Path) -> None:
@@ -92,9 +89,9 @@ def lint_skill(folder: Path) -> None:
 
 
 def check_mcp_files() -> None:
-    for folder in ("plugin", "skills", "mods"):
+    for folder in ("plugin", "video"):
         for path in (HERE / folder).rglob(".mcp.json"):
-            bad(str(path.relative_to(HERE)), "a skill or mod must not ship an .mcp.json")
+            bad(str(path.relative_to(HERE)), "a skill must not ship an .mcp.json")
 
 
 def tracked() -> list[Path]:
@@ -121,17 +118,6 @@ def run(where: str, *command: str) -> None:
         bad(where, f"failed: {last[0]}")
 
 
-def check_mods() -> None:
-    claude = shutil.which("claude")
-    if not claude:
-        return bad("mods", "no claude on PATH to run their tests")
-    env_free = ["env", "-u", "ANTHROPIC_API_KEY", claude]
-    for mod in sorted((HERE / "mods").glob("*/.claude-plugin/plugin.json")):
-        folder = mod.parent.parent
-        run(f"mods/{folder.name} validate", *env_free, "plugin", "validate", str(folder))
-        run(f"mods/{folder.name} test", *env_free, "plugin", "test", str(folder))
-
-
 def check_readme_rules() -> None:
     """The README shows the rules in full, so a changed rule must change there too."""
     rules = [l[2:] for l in (HERE / "plugin/rules/RULES.md").read_text().splitlines() if l.startswith("- ")]
@@ -148,18 +134,14 @@ def main() -> None:
     check_mcp_files()
     check_personal()
     check_readme_rules()
-    for guard in sorted((HERE / "guards").glob("*.py")):
-        run(f"guards/{guard.name}", *py, str(guard), "--selftest")
     run("rules", *py, "plugin/rules/load.py", "--selftest")
     run("scripts/test_install.py", *py, "scripts/test_install.py")
-    if "--mods" in sys.argv:
-        check_mods()
     if FINDINGS:
         print(f"{len(FINDINGS)} finding(s):")
         for f in FINDINGS:
             print(f"  {f}")
         raise SystemExit(1)
-    print(f"skill-issue is clean: {len(all_skills())} skills linted, guards and installer pass")
+    print(f"skill-issue is clean: {len(all_skills())} skills linted, rules and installer pass")
 
 
 if __name__ == "__main__":

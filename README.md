@@ -85,7 +85,7 @@ In Claude Code, run these in a session, then start a new one:
 /plugin install skill-issue@skill-issue
 ```
 
-It also adds two skills. [learn-from-feedback](plugin/skills/learn-from-feedback/SKILL.md) turns a mistake you point out into a check, and [tools-and-checks](plugin/skills/tools-and-checks/SKILL.md) says which free tool suits a job and how to check the result. `/plugin uninstall skill-issue@skill-issue` takes it all out.
+It also adds two skills, which your agent opens only when a job needs them. [learn-from-feedback](plugin/skills/learn-from-feedback/SKILL.md) turns a mistake you point out into a check, and [tools-and-checks](plugin/skills/tools-and-checks/SKILL.md) lists the free tools for 3D, CAD, circuit boards, video and more, and says how to check each kind of work. `/plugin uninstall skill-issue@skill-issue` takes it all out.
 
 For Cursor or Codex, clone this and run the installer. Don't use it beside the plugin, or the rules load twice. In Codex, type `/hooks` and press `t` to trust the new hook.
 
@@ -96,6 +96,6 @@ python3 ~/skill-issue/install.py
 
 If your workplace blocks plugins and hooks but allows your own files, copy [RULES.md](plugin/rules/RULES.md) to `~/.claude/rules/skill-issue.md`.
 
-The plugin doesn't install the rest of this repository: a [video engine](docs/video.md), and some [guards and mods](docs/guards-and-mods.md) for Claude Code.
+This repository also holds a [video engine](video/README.md) in its own folder, which the plugin doesn't install. tools-and-checks tells your agent how to get it. Older versions, with more skills and some guards for Claude Code, are [in the history](https://github.com/jeevankarandikar/skill-issue/tree/13b7f39).
 
 [MIT license](LICENSE)
