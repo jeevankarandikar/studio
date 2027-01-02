@@ -10,6 +10,7 @@ Exit 0 is clean, 1 is findings. It runs:
 - no `.mcp.json` in a skill or mod, since an install would load every tool it lists
   into every session;
 - a scan for personal references in what this repository publishes;
+- the rules shown in README.md, which must match plugin/rules/RULES.md;
 - every guard's selftest and the installer test against a throwaway home;
 - with --mods, `claude plugin validate` and `claude plugin test` on each mod.
 """
@@ -131,12 +132,22 @@ def check_mods() -> None:
         run(f"mods/{folder.name} test", *env_free, "plugin", "test", str(folder))
 
 
+def check_readme_rules() -> None:
+    """The README shows the rules in full, so a changed rule must change there too."""
+    rules = [l[2:] for l in (HERE / "plugin/rules/RULES.md").read_text().splitlines() if l.startswith("- ")]
+    readme = (HERE / "README.md").read_text().splitlines()
+    for n, rule in enumerate(rules, 1):
+        if f"{n}. {rule}" not in readme:
+            bad("README.md", f"rule {n} is not the one in plugin/rules/RULES.md: {rule[:60]}")
+
+
 def main() -> None:
     py = [sys.executable, "-B"]
     for folder in all_skills():
         lint_skill(folder)
     check_mcp_files()
     check_personal()
+    check_readme_rules()
     for guard in sorted((HERE / "guards").glob("*.py")):
         run(f"guards/{guard.name}", *py, str(guard), "--selftest")
     run("rules", *py, "plugin/rules/load.py", "--selftest")
