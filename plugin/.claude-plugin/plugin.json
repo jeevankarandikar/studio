@@ -1,0 +1,21 @@
+{
+  "name": "skill-issue",
+  "description": "Rules that make Claude check its own work and drop its worst habits, and two skills: learning from corrections, and picking and checking with the right tool",
+  "author": {
+    "name": "Jeevan Karandikar"
+  },
+  "license": "MIT",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/rules/load.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

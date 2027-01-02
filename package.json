@@ -1,5 +1,5 @@
 {
-  "name": "studio",
+  "name": "skill-issue",
   "version": "0.2.0",
   "description": "A toolbox that renders spring-physics motion videos from HTML, for any repo.",
   "private": true,

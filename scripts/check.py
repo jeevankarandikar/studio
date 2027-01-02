@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Studio's checks. `python3 scripts/check.py`, and `--mods` to run each mod's tests too.
+"""skill-issue's checks. `python3 scripts/check.py`, and `--mods` to run each mod's tests too.
 
 Exit 0 is clean, 1 is findings. It runs:
 
-- install.py --check, which holds vendored skills to their pins and licenses;
-- the skill linter on the skills studio writes itself (a folder with no UPSTREAM.json):
+- the skill linter on every skill:
   frontmatter that loads, a short description, a body under 500 lines, every reference
   file named in SKILL.md, and, in a skill with a Steps section, a check on every step
   and a Recovery table;
 - no `.mcp.json` in a skill or mod, since an install would load every tool it lists
   into every session;
-- a scan for personal references in what studio publishes;
+- a scan for personal references in what this repository publishes;
 - every guard's selftest and the installer test against a throwaway home;
 - with --mods, `claude plugin validate` and `claude plugin test` on each mod.
 """
@@ -29,8 +28,8 @@ BODY_MAX = 500
 # (your name, private repos), so the list itself is never published. A home path always counts.
 PERSONAL = re.compile("|".join([r"/Users/[a-z]"] + [re.escape(w) for w in
                        os.environ.get("STUDIO_PERSONAL_WORDS", "").split(":") if w]), re.I)
-PUBLISHED = ("install.py", "README.md", "agents", "guards", "mods", "scripts", "settings",
-             "writing-guard", "skills")
+PUBLISHED = ("install.py", "README.md", "guards", "mods", "scripts", "settings",
+             ".claude-plugin", "plugin", "writing-guard", "skills")
 
 
 def bad(where: str, message: str) -> None:
@@ -52,14 +51,13 @@ def frontmatter(text: str) -> dict | None:
     return found
 
 
-def owned_skills() -> list[Path]:
-    return [d for d in sorted((HERE / "skills").iterdir())
-            if d.is_dir() and not (d / "UPSTREAM.json").exists()]
+def all_skills() -> list[Path]:
+    return [d for root in ("plugin/skills", "skills") for d in sorted((HERE / root).iterdir()) if d.is_dir()]
 
 
 def lint_skill(folder: Path) -> None:
     skill = folder / "SKILL.md"
-    where = f"skills/{folder.name}"
+    where = str(folder.relative_to(HERE))
     if not skill.is_file():
         return bad(where, "no SKILL.md")
     text = skill.read_text()
@@ -93,7 +91,7 @@ def lint_skill(folder: Path) -> None:
 
 
 def check_mcp_files() -> None:
-    for folder in ("skills", "mods"):
+    for folder in ("plugin", "skills", "mods"):
         for path in (HERE / folder).rglob(".mcp.json"):
             bad(str(path.relative_to(HERE)), "a skill or mod must not ship an .mcp.json")
 
@@ -104,10 +102,9 @@ def tracked() -> list[Path]:
 
 
 def check_personal() -> None:
-    vendored = {d.name for d in (HERE / "skills").iterdir() if (d / "UPSTREAM.json").exists()}
     for path in tracked():
         rel = path.relative_to(HERE)
-        if rel.parts[0] not in PUBLISHED or (rel.parts[0] == "skills" and len(rel.parts) > 1 and rel.parts[1] in vendored):
+        if rel.parts[0] not in PUBLISHED:
             continue
         if path.suffix in (".png", ".jpg", ".mp4", ".woff2", ".ttf") or not path.is_file():
             continue
@@ -136,16 +133,13 @@ def check_mods() -> None:
 
 def main() -> None:
     py = [sys.executable, "-B"]
-    run("install.py --check", *py, "install.py", "--check")
-    for folder in owned_skills():
+    for folder in all_skills():
         lint_skill(folder)
     check_mcp_files()
     check_personal()
     for guard in sorted((HERE / "guards").glob("*.py")):
         run(f"guards/{guard.name}", *py, str(guard), "--selftest")
-    run("writing-guard", *py, "writing-guard/writing_guard.py", "--selftest")
-    run("log-papercut", *py, "skills/log-papercut/papercut.py", "--selftest")
-    run("sprint-board", *py, "skills/sprint-board/board.py", "--selftest")
+    run("rules", *py, "plugin/rules/load.py", "--selftest")
     run("scripts/test_install.py", *py, "scripts/test_install.py")
     if "--mods" in sys.argv:
         check_mods()
@@ -154,7 +148,7 @@ def main() -> None:
         for f in FINDINGS:
             print(f"  {f}")
         raise SystemExit(1)
-    print(f"studio is clean: {len(owned_skills())} own skills linted, guards and installer pass")
+    print(f"skill-issue is clean: {len(all_skills())} skills linted, guards and installer pass")
 
 
 if __name__ == "__main__":

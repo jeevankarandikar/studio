@@ -1,0 +1,14 @@
+{
+  "name": "skill-issue",
+  "description": "Rules that make Claude check its own work and drop its worst habits, and two skills: learning from corrections, and picking and checking with the right tool",
+  "owner": {
+    "name": "Jeevan Karandikar"
+  },
+  "plugins": [
+    {
+      "name": "skill-issue",
+      "source": "./plugin",
+      "description": "Rules that make Claude check its own work and drop its worst habits, and two skills: learning from corrections, and picking and checking with the right tool"
+    }
+  ]
+}

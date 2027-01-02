@@ -4,8 +4,7 @@ description: >-
   Make a short motion video for any repo or product with the studio CLI: HTML scenes driven
   by spring physics, captured frame by frame in headless Chrome, stitched with FFmpeg and a
   synthesized score. Use for product teasers, title cards, launch clips, reels, and vertical
-  or square cuts of the same scenes. Do not use for interface animation inside an app (use
-  design-jeev), for AI-generated footage (use Higgsfield), or for editing existing footage.
+  or square cuts of the same scenes. Do not use for interface animation inside an app, for AI-generated footage (use Higgsfield), or for editing existing footage.
 version: 0.1.0
 user-invocable: true
 argument-hint: "[init | scene | gate | review | export]"
