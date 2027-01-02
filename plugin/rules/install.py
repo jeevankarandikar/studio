@@ -72,8 +72,7 @@ def wire(agent: str, remove: bool) -> str:
         return f"no change: {path}"
     root.mkdir(parents=True, exist_ok=True)
     backup = path.with_name(f"{filename}.before-skill-issue")
-    # skill-issue's install.py keeps its own history of every file it changes
-    if path.exists() and not backup.exists() and not os.environ.get("STUDIO_HISTORY"):
+    if path.exists() and not backup.exists():
         shutil.copy2(path, backup)
     temp = path.with_name(f".{filename}.tmp")
     temp.write_text(json.dumps(data, indent=2) + "\n")

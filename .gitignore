@@ -1,15 +1,11 @@
 node_modules/
-# projects/ is studio's own home and IS committed (see projects/README.md).
-# Only renders and frame caches are scratch, at any depth.
+# The video engine's renders and frame caches, at any depth.
 out/
 .frames/
 frames/
 .design-refs/
 .DS_Store
 __pycache__/
-# Types and tsconfig the engine writes into a mod when it loads it.
-mods/*/.claude-plugin/types/
-mods/*/tsconfig.json
 # Real prompts a person sent, for their own evals. Never committed.
 skills/*/evals/local/
 evals/local/

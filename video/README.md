@@ -1,6 +1,6 @@
 # The video engine
 
-One repo for all kinds of content creation — ads, animation, motion design work — that turns HTML scenes into motion videos. It is the consolidated home: real content projects live here, in `projects/`, and it can take any design system as input — a website, a video, an app — by pointing at that system's repo or exported assets.
+This turns HTML scenes into short motion videos, such as ads, title cards and reels. It can take its look from any design system you point it at, such as a website's repo or exported assets. Paths below are inside this folder. Its command is called `studio`, from the repository's older name.
 
 Scenes are plain HTML, CSS and JavaScript. Playwright captures every frame in headless Chrome, FFmpeg stitches the frames with a synthesized score into an MP4, and a critique loop scores each scene and flags the weak ones.
 
@@ -11,7 +11,8 @@ Related work: [HyperFrames](https://github.com/heygen-com/hyperframes) renders H
 Needs Node 22 or newer and FFmpeg.
 
 ```bash
-git clone <this repo> ~/tools/studio && cd ~/tools/studio
+git clone https://github.com/jeevankarandikar/skill-issue.git ~/skill-issue
+cd ~/skill-issue/video
 npm install
 PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium-headless-shell
 npm link            # puts `studio` on your PATH
@@ -19,6 +20,8 @@ studio doctor       # checks node, ffmpeg, the browser, and tells you the fix fo
 ```
 
 Set `PLAYWRIGHT_BROWSERS_PATH=0` whenever you render, so it uses the browser installed above.
+
+To give your agents the `motion` skill, which walks them through making a video, run `python3 ~/skill-issue/install.py motion`.
 
 ## Projects live here
 

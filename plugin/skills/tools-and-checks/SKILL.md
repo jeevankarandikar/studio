@@ -25,7 +25,7 @@ Choose by what the person needs to end up with, say the choice in one line, and 
 | A change to someone's CAD file | FreeCAD, from `freecadcmd` | Reopen the export |
 | A circuit board | KiCad | `kicad-cli pcb drc --exit-code-violations`, KiCad 8 or later |
 | A cut, join or conversion of video or audio | FFmpeg | `ffprobe`, then as for video below |
-| A motion graphic | The `motion` skill if it is installed, otherwise HyperFrames | As for video below |
+| A motion graphic | skill-issue's own video engine, which renders HTML scenes. Use it through the `motion` skill if that is installed, or clone https://github.com/jeevankarandikar/skill-issue and follow `video/README.md`. HyperFrames is the other choice | As for video below |
 | A physics or robot simulation | MuJoCo | One case you can work out by hand |
 | A building model | IfcOpenShell | Reopen the IFC file |
 
