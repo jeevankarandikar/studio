@@ -26,7 +26,7 @@ This is the short version. Agents read [the full one](plugin/rules/RULES.md).
 
 **Habits to drop**
 
-5. Don't repeat yourself or end with an offer to help.
+5. Don't repeat yourself or end with a generic offer. Specific suggestions are welcome.
 6. Write plain sentences, with no slogans.
 7. Don't start every bullet with a bold label.
 8. Never make up facts, promises or logos.
