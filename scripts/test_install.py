@@ -25,7 +25,8 @@ def build(home: Path) -> Path:
     (kit / "skills" / "synced" / "bucket" / "SKILL.md").write_text("app-owned\n")
     (kit / "skills" / "voice").mkdir()
     (kit / "skills" / "voice" / "SKILL.md").write_text("old voice\n")
-    (kit / "skills" / "design-jeev").symlink_to(HERE / "skills" / "design-jeev")
+    (kit / "skills" / "motion").symlink_to(HERE / "skills" / "motion")
+    (kit / "skills" / "gone").symlink_to(HERE / "skills" / "gone")  # a skill this clone no longer has
     (kit / "config").mkdir()
     (kit / "config" / "CLAUDE.md").write_text("# Global defaults\n\n- Be plain.\n")
     (kit / "hooks").mkdir()
@@ -48,7 +49,9 @@ def build(home: Path) -> Path:
                 {"matcher": "Bash", "hooks": [{"type": "command", "command": 'python3 "$HOME/kit/hooks/bash_guard.py"', "timeout": 10}]},
                 {"matcher": "Write|Edit|NotebookEdit", "hooks": [{"type": "command", "command": 'python3 "$HOME/kit/hooks/file_guard.py"', "timeout": 10}]},
             ],
-            "Stop": [{"hooks": [{"type": "command", "command": 'python3 "$HOME/kit/hooks/reply_guard.py"', "timeout": 10}]}],
+            "Stop": [{"hooks": [{"type": "command", "command": 'python3 "$HOME/kit/hooks/reply_guard.py"', "timeout": 10}]},
+                     {"hooks": [{"type": "command", "command": 'python3 "$HOME/old/writing-guard/writing_guard.py"', "timeout": 10},
+                                {"type": "command", "command": "say done"}]}],
         },
     }, indent=2))
     codex = home / ".codex"
@@ -98,15 +101,16 @@ def main() -> None:
     try:
         kit = build(home)
         before = tree(home)
-        out = run(home, "--retire", str(kit), "--settings", "--guards", "--instructions", "--layer", str(home / "layer.json"))
+        out = run(home, "motion", "--retire", str(kit), "--settings", "--guards", "--instructions", "--layer", str(home / "layer.json"))
 
         claude = home / ".claude"
         assert (claude / "skills").is_dir() and not (claude / "skills").is_symlink(), out
         assert (claude / "skills" / "synced" / "bucket" / "SKILL.md").read_text() == "app-owned\n"
         assert not (kit / "skills" / "synced").exists()
-        assert (kit / "skills" / "voice" / "SKILL.md").exists()  # studio installs its own voice
-        assert os.readlink(claude / "skills" / "voice") == str(HERE / "skills" / "voice")
-        assert (claude / "skills" / "design-jeev").resolve() == (HERE / "skills" / "design-jeev").resolve()
+        for name in ("learn-from-feedback", "tools-and-checks"):
+            assert os.readlink(claude / "skills" / name) == str(HERE / "plugin" / "skills" / name)
+        assert (claude / "skills" / "motion").resolve() == HERE / "skills" / "motion"
+        assert not (claude / "skills" / "gone").is_symlink(), out
         assert not (claude / "CLAUDE.md").is_symlink()
         assert (claude / "CLAUDE.md").read_text().startswith("# Global defaults")
 
@@ -122,7 +126,7 @@ def main() -> None:
         assert (home / ".config/studio/voice-context").read_text() == "~/notes/voice.md\n"
         assert settings["permissions"]["allow"] == ["Bash(ls:*)"]
         assert str(HERE / "guards" / "bash_guard.py") in text and str(HERE / "guards" / "file_guard.py") in text
-        assert "writing_guard.py" in text and "SessionStart" in settings["hooks"]
+        assert "/rules/load.py" in text and "writing_guard.py" not in text and "say done" in json.dumps(settings["hooks"]["Stop"]), text
         assert "node studio/render.mjs" in settings["sandbox"]["excludedCommands"]
 
         codex = home / ".codex"
@@ -134,11 +138,11 @@ def main() -> None:
         cursor = home / ".cursor"
         assert not (cursor / "rules" / "kit.mdc").exists() and not (cursor / "plugins" / "local" / "kit").exists()
         assert "alwaysApply: true" in (cursor / "rules" / "studio-instructions.mdc").read_text()
-        assert os.readlink(cursor / "skills" / "voice") == str(HERE / "skills" / "voice")
+        assert os.readlink(cursor / "skills" / "tools-and-checks") == str(HERE / "plugin" / "skills" / "tools-and-checks")
         cursor_hooks = (cursor / "hooks.json").read_text()
         assert str(kit) not in cursor_hooks and "--cursor-native" in cursor_hooks
 
-        again = run(home, "--settings", "--guards", "--instructions")
+        again = run(home, "motion", "--settings", "--guards", "--instructions")
         assert "history:" not in again, again  # a second run changes nothing
 
         listing = run(home, "--history")

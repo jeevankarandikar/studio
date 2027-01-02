@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
-"""Install studio's design skills for Claude Code, Cursor and Codex.
+"""Install skill-issue's rules and skills for Claude Code, Cursor and Codex.
 
-    python3 install.py                  the core set, for every agent found
-    python3 install.py --list           show every group
-    python3 install.py stageshow        the core set plus that group
-    python3 install.py --all            every group
+    python3 install.py                  the rules and the two skills, for every agent found
+    python3 install.py motion           those plus the motion skill, for the video engine
     python3 install.py --cursor         only the agents named (--claude, --cursor, --codex)
     python3 install.py --project PATH   link into that repository instead of globally
-    python3 install.py --no-guard       leave the writing guard out
+    python3 install.py --no-rules       leave the session rules out
     python3 install.py --remove         take out everything this clone installed
-    python3 install.py --check          confirm vendored skills match their pins and licenses
     python3 install.py --mods           print the CLAUDE_CODE_PLUGIN_DIRS value for the Claude Code mods
 
 Agent config, each kept in a history entry (see scripts/agents_setup.py):
@@ -34,9 +31,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 HOME = Path.home()
-MANIFEST = json.loads((HERE / "skills.json").read_text())
-SOURCES = {s["group"]: s for s in MANIFEST["sources"]}
-CORE = MANIFEST["groups"]["core"]
+CORE = {p.parent.name: p.parent for p in sorted((HERE / "plugin" / "skills").glob("*/SKILL.md"))}
+EXTRA = {p.parent.name: p.parent for p in sorted((HERE / "skills").glob("*/SKILL.md"))}
 sys.path.insert(0, str(HERE / "scripts"))
 # agent: (config folder, skills folder)
 AGENTS = {
@@ -46,15 +42,8 @@ AGENTS = {
 }
 
 
-def skill_paths(groups: list[str]) -> dict[str, Path]:
-    found = {name: HERE / "skills" / name for name in CORE["skills"]}
-    for group in groups:
-        found.update({name: HERE / "skills" / name for name in SOURCES[group]["skills"]})
-    return found
-
-
 def ours(link: Path) -> bool:
-    return link.is_symlink() and HERE in Path(os.readlink(link)).parents
+    return link.is_symlink() and HERE in (link.parent / os.readlink(link)).resolve().parents
 
 
 def place(target: Path, source: Path) -> str:
@@ -69,11 +58,12 @@ def place(target: Path, source: Path) -> str:
     return f"linked {target}"
 
 
-def clear(folder: Path) -> None:
+def clear(folder: Path, every: bool) -> None:
+    """Take out this clone's links: all of them, or only the ones to a skill it no longer has."""
     if not folder.is_dir():
         return
     for link in sorted(folder.iterdir()):
-        if ours(link):
+        if ours(link) and (every or not link.exists()):
             link.unlink()
             print(f"unlinked {link}")
 
@@ -82,35 +72,6 @@ def destinations(chosen: list[str], project: Path | None) -> list[Path]:
     if project:
         return [project / ".claude" / "skills"]
     return [AGENTS[agent][1] or AGENTS[agent][0] / "skills" for agent in chosen]
-
-
-def show() -> None:
-    print(f"core: {CORE['about']}\n  {', '.join(CORE['skills'])}")
-    for group, source in SOURCES.items():
-        print(f"{group}: {source['about']} ({source['author']}, {source['license']})\n  {', '.join(source['skills'])}")
-
-
-def check() -> None:
-    from vendor import tree_hash
-
-    bad = 0
-    for source in MANIFEST["sources"]:
-        for name in source["skills"]:
-            folder = HERE / "skills" / name
-            problems = []
-            if tree_hash(folder) != source["hashes"][name]:
-                problems.append("differs from its pin")
-            for license_file in source["licenses"]:
-                if not (folder / Path(license_file).name).is_file():
-                    problems.append(f"{Path(license_file).name} missing")
-            if not (folder / "UPSTREAM.json").is_file():
-                problems.append("UPSTREAM.json missing")
-            for pattern in source.get("exclude", []):
-                if pattern not in ("LICENSE", "NOTICE.md") and list(folder.glob(pattern)):
-                    problems.append(f"{pattern} is present and must not be")
-            bad += len(problems)
-            print(f"{'FAIL' if problems else 'ok'} {name}{': ' + ', '.join(problems) if problems else ''}")
-    raise SystemExit(1 if bad else 0)
 
 
 def mods() -> None:
@@ -138,10 +99,6 @@ def main() -> None:
     args = sys.argv[1:]
     if "--mods" in args:
         return mods()
-    if "--list" in args:
-        return show()
-    if "--check" in args:
-        return check()
     import agents_setup
 
     if "--history" in args:
@@ -157,7 +114,7 @@ def install(args: list[str], session, agents_setup) -> None:
     retired = [Path(p).expanduser() for p in _values(args, "--retire")]
     layers = [Path(p).expanduser() for p in _values(args, "--layer")]
     remove = "--remove" in args
-    guard = "--no-guard" not in args
+    rules = "--no-rules" not in args
     project = None
     if "--project" in args:
         at = args.index("--project")
@@ -168,21 +125,21 @@ def install(args: list[str], session, agents_setup) -> None:
     chosen = named or [a for a in AGENTS if AGENTS[a][0].is_dir()]
     if not chosen and not project:
         raise SystemExit("no Claude Code, Cursor or Codex config folder found; name one, for example --claude")
-    groups = list(SOURCES) if "--all" in args else [a for a in args if not a.startswith("--")]
-    for group in groups:
-        if group not in SOURCES:
-            raise SystemExit(f"no group called {group}; --list shows them")
+    wanted = dict(CORE)
+    for name in (a for a in args if not a.startswith("--")):
+        if name not in EXTRA:
+            raise SystemExit(f"no skill called {name}; the extra ones are: {', '.join(EXTRA)}")
+        wanted[name] = EXTRA[name]
     for old in retired:
-        agents_setup.retire(old, session, set(skill_paths(groups)))
+        agents_setup.retire(old, session, set(wanted))
     for skills in destinations(chosen, project):
-        if remove:
-            clear(skills)
-            continue
-        for name, source in skill_paths(groups).items():
-            print(place(skills / name, source))
-    if guard and not project:
+        clear(skills, every=remove)
+        if not remove:
+            for name, source in wanted.items():
+                print(place(skills / name, source))
+    if rules and not project:
         flags = [f"--{a}" for a in chosen] + (["--remove"] if remove else [])
-        subprocess.run([sys.executable, str(HERE / "writing-guard" / "install.py"), *flags], check=True,
+        subprocess.run([sys.executable, str(HERE / "plugin" / "rules" / "install.py"), *flags], check=True,
                        env={**os.environ, "STUDIO_HISTORY": "1"})
     if project or remove:
         return

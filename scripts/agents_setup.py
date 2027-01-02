@@ -360,7 +360,7 @@ def instructions(chosen: list[str]) -> None:
         print(f"no {source}, so Codex and Cursor get no instructions from it")
         return
     text = source.read_text().rstrip() + "\n"
-    note = f"<!-- Written by studio's install.py --instructions from {source}. Edit that file, then run it again. -->\n\n"
+    note = f"<!-- Written by skill-issue's install.py --instructions from {source}. Edit that file, then run it again. -->\n\n"
     targets = []
     if "codex" in chosen and CODEX.is_dir():
         targets.append((CODEX / "AGENTS.md", note + text))

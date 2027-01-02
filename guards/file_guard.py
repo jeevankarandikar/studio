@@ -11,7 +11,6 @@ layout:
                          parent takes no file of its own and no folder beside it.
 
 Set them under `env` in ~/.claude/settings.json. With neither set, every path passes.
-The writing rules are a separate hook, writing-guard/writing_guard.py.
 
 Exit 2 blocks the call and returns stderr to the agent; exit 0 allows.
 Run `file_guard.py --selftest` to check.
